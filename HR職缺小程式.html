@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>HR職缺小程式</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#16202e; --muted:#5b6b7e;
+  --line:#d9e0ea; --navy:#12263f; --navy2:#1b3a5c; --teal:#0e7c7b; --teal-soft:#e0f2f1;
+  --amber:#b45309; --amber-soft:#fdf0e0; --rose:#be3455; --chip:#e8edf4;
+  --shadow:0 10px 30px rgba(18,38,63,.10); --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0d141d;--surface:#16202d;--surface2:#1b2838;--ink:#e8eef6;--muted:#9db0c4;--line:#2a3a4e;--navy:#0a1828;--navy2:#12263f;--teal:#2dd4bf;--teal-soft:#123b3a;--amber:#fbbf24;--amber-soft:#3a2c12;--rose:#fb7185;--chip:#223349;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+/* header */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 62%,#14532d 130%);color:#fff;border-radius:0 0 28px 28px;padding:30px 0 24px;margin-bottom:20px}
+.hero .wrap{padding-bottom:0}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:.02em;line-height:1.2}
+.hero p{margin:0;color:#c7d6e8;max-width:760px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-family:"IBM Plex Mono",monospace}
+.kpi span{font-size:12.5px;color:#b9cbdf}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+h2{font-size:20px;font-weight:900;margin:30px 0 6px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* filters */
+.filters{padding:18px}
+.flabel{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin:0 0 8px}
+.flabel:not(:first-child){margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:7px;transition:border-color .15s,background .15s}
+.chip .n{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--chip);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.chip:hover{border-color:var(--teal)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.chip.on{background:var(--teal);border-color:var(--teal);color:#06201e}}
+.chip.on .n{background:rgba(255,255,255,.2);color:inherit}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.tools .grow{flex:1 1 220px}
+input[type=search],select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);padding:9px 13px;font-size:15px}
+.tools select{width:auto;flex:1 1 150px}
+.toggle{min-height:44px;padding:9px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700}
+.toggle.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.clear{min-height:44px;padding:9px 16px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:var(--rose);font-weight:700}
+
+/* insight */
+.insight{margin-top:20px;overflow:hidden}
+.insight-head{background:var(--teal-soft);padding:18px 20px;border-bottom:1px solid var(--line)}
+.insight-head h2{margin:0 0 4px;font-size:22px}
+.insight-head p{margin:0;color:var(--muted);font-size:14.5px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.stat{background:var(--surface);padding:14px 16px}
+.stat b{display:block;font-size:20px;font-family:"IBM Plex Mono",monospace}
+.stat span{font-size:12.5px;color:var(--muted)}
+@media(max-width:640px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+.insight-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:760px){.insight-body{grid-template-columns:1fr}}
+.iblock{padding:18px 20px}
+.iblock+.iblock{border-left:1px solid var(--line)}
+@media(max-width:760px){.iblock+.iblock{border-left:0;border-top:1px solid var(--line)}}
+.iblock h3{margin:0 0 10px;font-size:15.5px}
+.iblock ul{margin:0;padding-left:20px}
+.iblock li{margin:6px 0;font-size:14.5px}
+.iblock li::marker{color:var(--teal)}
+.note{padding:12px 20px;background:var(--surface2);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.bars{padding:18px 20px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.bar-row button{text-align:left;background:none;border:0;color:var(--ink);font-weight:600;padding:6px 0;min-height:36px}
+.bar-track{height:14px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px}
+.bar-num{font-family:"IBM Plex Mono",monospace;text-align:right;color:var(--muted)}
+@media(max-width:520px){.bar-row{grid-template-columns:104px 1fr 36px}}
+
+/* category cards */
+.catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.catgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.catgrid{grid-template-columns:1fr}}
+.catcard{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;color:var(--ink);width:100%}
+.catcard:hover{border-color:var(--teal)}
+.catcard.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.catcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.catcard h3{margin:0;font-size:16.5px;line-height:1.35}
+.catcard .count{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:20px;white-space:nowrap}
+.catcard .count small{font-size:12px;color:var(--muted)}
+.catcard p{margin:8px 0 10px;font-size:13.5px;color:var(--muted)}
+.catcard .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px}
+.catbar{display:block;height:6px;border-radius:99px;background:var(--chip);margin-top:12px;overflow:hidden}
+.catbar i{display:block;height:100%}
+
+/* matrix */
+.matrix{padding:16px;overflow:hidden}
+.mgrid{display:grid;gap:4px}
+.mcell{min-height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:14px;border:1px solid transparent;background:var(--surface2);color:var(--muted);padding:4px 2px;text-align:center}
+button.mcell{cursor:pointer;color:var(--ink);font-weight:600}
+button.mcell:hover{border-color:var(--teal)}
+.mhead{font-size:12.5px;font-weight:700;color:var(--muted);background:transparent;font-family:inherit}
+.mrowlabel{justify-content:flex-start;text-align:left;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);background:transparent;padding-left:6px}
+.mzero{opacity:.38}
+
+/* jobs */
+.resultline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:30px 0 12px}
+.resultline h2{margin:0}
+.resultline span{color:var(--muted);font-size:14px}
+.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:760px){.jobs{grid-template-columns:1fr}}
+.job{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+.job h3{margin:0;font-size:16.5px;line-height:1.4}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink)}
+.badge.cat{color:#fff}
+.badge.level{background:var(--amber-soft);color:var(--amber)}
+.jobmeta{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13.5px;color:var(--muted)}
+.jobmeta b{color:var(--ink);font-weight:600}
+.salary-known{color:var(--teal)!important;font-weight:700}
+.job .links{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.job .links a{min-height:40px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:11px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+@media(prefers-color-scheme:dark){.job .links a{background:var(--teal);color:#06201e}}
+.job .links a.alt{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
+footer{margin-top:36px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--teal)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>電子五哥＋鴻海 HR 職缺</h1>
+    <p>點選公司與職類，快速看清每一類人資工作在各家公司的共同重點、工作內容與門檻。資料查詢於 2026-12-29，來源為 104、1111 台灣職缺。</p>
+    <div class="kpis">
+      <div class="kpi"><b id="kTotal">52</b><span>筆 HR 職缺</span></div>
+      <div class="kpi"><b>6</b><span>家公司</span></div>
+      <div class="kpi"><b>10</b><span>個職類分類</span></div>
+      <div class="kpi"><b id="kHrbp">7</b><span>筆 HRBP 相關</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card filters" aria-label="篩選">
+    <p class="flabel">公司</p>
+    <div class="chips" id="companyChips"></div>
+    <p class="flabel">職類</p>
+    <div class="chips" id="catChips"></div>
+    <div class="tools">
+      <div class="grow"><input type="search" id="q" placeholder="搜尋職稱、地點…（例如：內湖、資深、Global）" aria-label="搜尋職稱或地點"></div>
+      <select id="region" aria-label="地區">
+        <option value="">全部地區</option><option>台北市</option><option>新北市</option>
+        <option>桃園市</option><option>新竹</option><option>高雄市</option>
+      </select>
+      <select id="exp" aria-label="經驗要求">
+        <option value="">全部經驗</option>
+        <option value="junior">經歷不拘～2 年</option>
+        <option value="mid">3～5 年</option>
+        <option value="senior">5 年以上</option>
+        <option value="lead">8 年以上／主管門檻</option>
+      </select>
+      <select id="sort" aria-label="排序">
+        <option value="default">排序：公司</option>
+        <option value="expDesc">經驗：高 → 低</option>
+        <option value="expAsc">經驗：低 → 高</option>
+      </select>
+      <button class="toggle" id="salaryToggle" aria-pressed="false">只看有揭露薪資</button>
+      <button class="clear" id="clearBtn">清除篩選</button>
+    </div>
+  </section>
+
+  <section class="card insight" id="insight" aria-live="polite"></section>
+
+  <h2>職類總覽</h2>
+  <p class="sub">點任一職類卡片，上方歸納與下方職缺清單會同步切換。筆數多寡反映這六家公司目前補人的重心。</p>
+  <div class="catgrid" id="catGrid"></div>
+
+  <h2>公司 × 職類分佈</h2>
+  <p class="sub">數字為職缺筆數，點數字可同時篩選該公司與該職類。仁寶、鴻海的 HR 編制明顯較完整，廣達、英業達目前只有零星缺。</p>
+  <section class="card matrix"><div class="mgrid" id="matrix"></div></section>
+
+  <div class="resultline">
+    <h2 id="resultTitle">全部職缺</h2>
+    <span id="resultCount"></span>
+  </div>
+  <div class="jobs" id="jobList"></div>
+  <div class="card empty" id="emptyState" hidden>
+    <b>這個組合目前沒有職缺</b>
+    試著放寬公司、職類或經驗條件，或清除篩選看全部 52 筆。
+  </div>
+
+  <footer>
+    <p>分類與歸納方式：依職稱關鍵字將 52 筆職缺歸入 10 個職類（例如「人資營運夥伴／商業夥伴」歸 HRBP、「薪酬考勤」歸薪酬考勤）。共同重點與工作內容是依職類性質與職稱線索整理的推論，未逐筆展開 JD 全文；實際工作內容、資格與薪資請點各職缺的 104／1111 連結確認，職缺狀態以連結頁面為準。</p>
+    <p>備註：鴻海「【台灣夏普】人資行政專員」為集團子公司職缺。部分職缺在 104 與 1111 的經驗要求不一致，已在卡片上標示。查詢日期 2026-12-29。</p>
+  </footer>
+</main>
+
+<script>
+var COMPANIES = [
+  {id:"foxconn", name:"鴻海", full:"鴻海精密工業", hub:"土城為主"},
+  {id:"quanta", name:"廣達", full:"廣達電腦", hub:"龜山"},
+  {id:"compal", name:"仁寶", full:"仁寶電腦", hub:"內湖為主"},
+  {id:"wistron", name:"緯創", full:"緯創資通", hub:"竹北／汐止"},
+  {id:"pegatron", name:"和碩", full:"和碩聯合科技", hub:"北投為主"},
+  {id:"inventec", name:"英業達", full:"英業達", hub:"士林／大溪"}
+];
+
+var CATS = {
+  hrbp:{name:"HRBP／人資夥伴", short:"HRBP", color:"#0e7c7b",
+    one:"貼近事業單位，做組織與人才的策略夥伴，而非行政窗口。",
+    focus:["與事業群主管共同規劃人力、組織與人才策略","處理事業單位的績效、晉升、異動與組織調整議題","把公司 HR 政策轉譯成事業單位可執行的作法","通常對應特定事業群（如 PC、FHH），需懂業務語言"],
+    work:["人力規劃與招募需求對焦、關鍵職位人才佈局","績效管理、人才盤點、繼任者計畫的推動與校準","員工關係議題的先期處理與主管諮詢","組織異動、人力成本與 headcount 管控分析"],
+    ability:["門檻兩極：一般 HRBP 約 3–5 年，經理級多要求 8–10 年","溝通影響力、商業敏感度與數據分析是共同關鍵字","製造業／廠區經驗在平鎮等廠區 HRBP 尤其重要"]},
+  recruiting:{name:"招募／人才獲取", short:"招募", color:"#2563eb",
+    one:"從雇主品牌、尋才到面試錄用，補齊關鍵與大量人力。",
+    focus:["依事業需求尋才，涵蓋工程、製造與全球／海外職缺","經營招募管道：人力銀行、獵才、校園與內部推薦","與用人主管對焦職能條件，控管招募週期與品質","全球／海外招募需跨國溝通與外語能力"],
+    work:["職缺刊登、履歷篩選、面試安排與錄用談薪","人才庫經營、被動候選人主動接觸（sourcing）","校園徵才、實習計畫與招募活動執行","招募數據追蹤：到職率、招募天數、管道成效"],
+    ability:["多數要求 2–3 年以上，資深管理師看重完整招募週期經驗","鴻海資深招募管理師月薪 60,000 元以上，是少數明示高薪者","實習缺（仁寶 TA Intern）是進入此職類的低門檻入口"]},
+  comp:{name:"薪酬考勤／C&B", short:"薪酬", color:"#b45309",
+    one:"薪資、獎金、考勤與福利制度的設計與精準執行。",
+    focus:["薪酬策略與市場競爭力分析，確保留才與成本平衡","每月薪資結算、考勤、加班與勞健保的正確性","獎金、調薪、晉升薪資的制度設計與試算","法令遵循：勞基法工時、加班費與退休金規範"],
+    work:["薪資作業、考勤異常處理、薪資單與扣繳申報","薪酬調查、薪資結構與職等薪幅維護","年度調薪／獎金作業的規劃、溝通與系統設定","福利制度（保險、補助）的規劃與廠商管理"],
+    ability:["門檻偏高：多數 3–5 年，薪酬策略職缺達 10 年","細心、數字敏感度與 Excel／HR 系統操作是基本功","懂製造業輪班、加班與廠區考勤情境者加分"]},
+  er:{name:"員工關係／福利體驗", short:"員工關係", color:"#be3455",
+    one:"守住勞資和諧與員工體驗，處理申訴、福利與關懷。",
+    focus:["勞資爭議預防、申訴處理與法規遵循","員工福利、活動與體驗設計，提升滿意度與留任","員工關懷：新人融入、身心健康、特殊個案支持","廠區員工關係涉及外籍移工與宿舍等議題"],
+    work:["員工申訴／諮詢窗口、勞資會議與職福會運作","福利方案規劃、員工活動與溝通宣導","離職面談與流動率分析，提出改善建議","性騷擾防治、職場不法侵害等法令專案"],
+    ability:["多要求 3 年以上，資深員工關係達 7 年（1111 顯示）","同理心、衝突處理與勞動法令知識是核心","廣達、緯創、仁寶各有缺，顯示廠區型公司需求穩定"]},
+  learning:{name:"培訓發展／組織發展", short:"培訓／OD", color:"#7c3aed",
+    one:"培育人才與推動組織變革，讓人力資本跟上策略。",
+    focus:["依策略規劃領導力、專業與新人培訓體系","人才發展：職涯路徑、關鍵人才與接班梯隊","組織發展：組織診斷、變革管理與文化推動","培訓成效評估與學習資源（內外部講師、平台）管理"],
+    work:["年度培訓計畫、課程設計與講師邀約","主管培訓、IDP 個人發展計畫追蹤","組織效能專案、員工敬業度調查與行動計畫","學習系統（LMS）維護與培訓數據分析"],
+    ability:["門檻最高的一類：主任／理級主管要求 10 年以上","需兼具課程設計、專案管理與高階主管溝通能力","鴻海、仁寶各有主管缺，是六家中最資深的職類之一"]},
+  hris:{name:"HRIS／流程卓越", short:"HRIS／流程", color:"#0891b2",
+    one:"用人資系統與流程改善，讓 HR 作業數位化、標準化。",
+    focus:["HR 系統導入、維運與功能優化（考勤、薪資、招募模組）","人資流程盤點、簡化與自動化，減少人工作業","HR 數據報表與儀表板，支援管理決策","跨部門（IT、財務）協作與專案管理"],
+    work:["系統需求訪談、規格撰寫、測試與上線教育訓練","流程文件（SOP）建立與稽核配合","主數據維護、權限管理與系統異常處理","新工具導入評估，如 AI 應用於招募或客服"],
+    ability:["仁寶一次開 2 筆（資深工程師＋專案經理），顯示數位化投入","要求 3–7 年，需懂 HR 作業也懂系統邏輯","鴻海「流程卓越」職缺顯示流程改善已獨立成專職"]},
+  coe:{name:"政策規劃／COE 專案", short:"COE／專案", color:"#4d7c0f",
+    one:"總部幕僚角色，制定全集團 HR 政策與推動專案。",
+    focus:["集團層級 HR 政策、制度與規章的制定與修訂","跨事業群專案：組織、績效、人才等制度落地","對標外部標竿與法令變化，提出政策建議","全球（Global）專案需與海外據點協調一致性"],
+    work:["政策研究、方案設計與高階主管簡報","專案時程、利害關係人溝通與成效追蹤","制度宣導、FAQ 與各單位執行狀況稽核","HR 年度計畫與預算的彙整管理"],
+    ability:["鴻海佔 3 筆、仁寶 2 筆，集中在集團總部型公司","經歷要求彈性大：從不拘到專案經理 8 年都有","企劃、簡報與跨單位協調能力是共同門檻"]},
+  admin:{name:"人事行政", short:"人事行政", color:"#64748b",
+    one:"人事作業的日常運轉：到離職、保險、證件與行政支援。",
+    focus:["員工到職／離職、異動、證明文件等人事作業","勞健保、退休金提繳與政府申報的正確即時","人事資料維護與各類證明、報表產出","主管級則統籌廠區／子公司整體人事行政"],
+    work:["新人報到、合約與證件辦理、試用期追蹤","出勤與假勤行政、薪資作業的前端支援","員工諮詢窗口與一般行政庶務","配合稽核、勞動檢查的文件準備"],
+    ability:["入門相對友善：1–2 年經驗即可，鴻海人事行政管理師月薪 55,000 元以上","細心、服務態度與法規基本功最重要","經理級（高雄電池中心）則要求 10 年，屬廠區 HR 主管"]},
+  general:{name:"綜合人資／事業單位 HR", short:"綜合人資", color:"#9333ea",
+    one:"一人多工的通才型 HR，支援廠區或事業單位全方位需求。",
+    focus:["涵蓋招募、薪酬、員工關係等多項 HR 功能","支援特定廠區／事業（如車電）的人力需求","與現場主管密切配合，處理即時人力議題","主管級（課級主管、主任／副理）需帶團隊或獨立負責一區"],
+    work:["人力需求彙整、招募與到職安排","考勤薪資支援、員工諮詢與關係維護","HR 專案在單位內的推動與落實","人力數據彙報與異常處理"],
+    ability:["和碩 4 筆最多，且 2 筆經歷不拘、明示月薪 35,500–62,000 元","適合想累積全方位 HR 經驗的通才型人才","資深／主管缺要求 5 年以上，重視獨立作業能力"]},
+  global:{name:"國際／跨國派遣", short:"國際HR", color:"#c2410c",
+    one:"支援海外據點與跨國派遣，讓全球人力調度順暢。",
+    focus:["外派人員的薪資、稅務、保險與福利安排","海外據點 HR 政策與當地法令的對接","跨國派遣合約、簽證與搬遷支援","全球人力成本與派遣效益分析"],
+    work:["派遣方案試算、合約與行政流程管理","與海外 HR、稅務顧問及廠商協調","外派員工諮詢與返任安排","國際 HR 專案與制度一致性維護"],
+    ability:["僅仁寶、和碩各 1 筆，屬利基型職類","要求 3–5 年，外語與跨文化溝通是基本門檻","懂稅務、社保與各國勞動法令者稀缺"]},
+};
+var CAT_ORDER = ["hrbp","recruiting","comp","er","learning","hris","coe","admin","general","global"];
+
+/* exp: 最低年資（0=不拘）；salaryKnown: 是否揭露數字 */
+var JOBS = [
+/* 鴻海 17 */
+{c:"foxconn",t:"培訓發展主任",loc:"新北市土城區",sal:"面議",exp:10,cat:"learning",links:[["104","https://www.104.com.tw/job/4wn6k"]]},
+{c:"foxconn",t:"人資管理師／主任管理師",loc:"新北市土城區",sal:"面議",exp:0,cat:"general",links:[["104","https://www.104.com.tw/job/8k18n"]]},
+{c:"foxconn",t:"人力資源政策規劃主管／資深專員",loc:"新北市土城區",sal:"面議",exp:3,cat:"coe",note:"1111 同職缺顯示 5 年以上",links:[["104","https://www.104.com.tw/job/8b763"]]},
+{c:"foxconn",t:"Corporate HR COE（人資專案副理／主任／資深管理師）",loc:"新北市土城區",sal:"面議",exp:0,cat:"coe",links:[["104","https://www.104.com.tw/job/8lqq1"]]},
+{c:"foxconn",t:"人資流程卓越經理／主任管理師",loc:"新北市土城區",sal:"面議",exp:0,cat:"hris",links:[["104","https://www.104.com.tw/job/8s169"]]},
+{c:"foxconn",t:"人資專案副理／主任／資深管理師",loc:"新北市土城區",sal:"面議",exp:0,cat:"coe",links:[["104","https://www.104.com.tw/job/8s167"]]},
+{c:"foxconn",t:"資深招募管理師",loc:"新北市土城區",sal:"月薪 60,000 元以上",exp:3,cat:"recruiting",known:true,links:[["104","https://www.104.com.tw/job/8xhk6"]]},
+{c:"foxconn",t:"【HR】iPEBG 全球人才招聘高級專員",loc:"新北市土城區",sal:"面議",exp:3,cat:"recruiting",links:[["104","https://www.104.com.tw/job/653ic"]]},
+{c:"foxconn",t:"人事行政管理師",loc:"新北市土城區",sal:"月薪 55,000 元以上",exp:0,cat:"admin",known:true,links:[["104","https://www.104.com.tw/job/90mek"]]},
+{c:"foxconn",t:"（資深）培訓管理師",loc:"新北市土城區",sal:"面議",exp:3,cat:"learning",links:[["104","https://www.104.com.tw/job/97r0y"]]},
+{c:"foxconn",t:"人資營運夥伴（HRBP）",loc:"新北市土城區",sal:"面議",exp:0,cat:"hrbp",links:[["104","https://www.104.com.tw/job/98aaq"]]},
+{c:"foxconn",t:"【FHH】資深人資業務夥伴（Senior HRBP）",loc:"新北市土城區",sal:"面議",exp:8,cat:"hrbp",links:[["104","https://www.104.com.tw/job/98g3k"]]},
+{c:"foxconn",t:"薪酬（資深）專員（新竹）",loc:"新竹市",sal:"面議",exp:5,cat:"comp",links:[["104","https://www.104.com.tw/job/7zyyk"]]},
+{c:"foxconn",t:"人資（資深）專員（新竹湖口）",loc:"新竹縣湖口鄉",sal:"面議",exp:3,cat:"general",links:[["104","https://www.104.com.tw/job/83ua3"]]},
+{c:"foxconn",t:"台灣電池中心－人資行政部經理（高雄）2026HR001",loc:"高雄市大寮區",sal:"面議",exp:10,cat:"admin",links:[["104","https://www.104.com.tw/job/95o6w"]]},
+{c:"foxconn",t:"人資行政管理師",loc:"新北市土城區",sal:"面議",exp:1,cat:"admin",links:[["104","https://www.104.com.tw/job/981tk"]]},
+{c:"foxconn",t:"【台灣夏普】人資行政專員",loc:"台北市大安區",sal:"面議",exp:2,cat:"admin",note:"鴻海集團子公司",links:[["104","https://www.104.com.tw/job/96g5c"]]},
+/* 廣達 2 */
+{c:"quanta",t:"員工關係管理師／專員 - J2005",loc:"桃園市龜山區",sal:"面議",exp:3,cat:"er",links:[["104","https://www.104.com.tw/job/78ozu"]]},
+{c:"quanta",t:"薪酬考勤管理師／專員 - J2632",loc:"桃園市龜山區",sal:"面議",exp:3,cat:"comp",links:[["104","https://www.104.com.tw/job/98itt"]]},
+/* 仁寶 20 */
+{c:"compal",t:"人資行政管理師（內湖）",loc:"台北市內湖區",sal:"面議",exp:2,cat:"admin",links:[["104","https://www.104.com.tw/job/92kgf"],["1111","https://www.1111.com.tw/job/132807745"]]},
+{c:"compal",t:"人力資源管理師（大溪）TWPH22465",loc:"桃園市大溪區",sal:"面議",exp:1,cat:"general",links:[["1111","https://www.1111.com.tw/job/133058668"]]},
+{c:"compal",t:"人力資源專案管理師（內湖）TWPH22466",loc:"台北市內湖區",sal:"面議",exp:3,cat:"coe",links:[["104","https://www.104.com.tw/job/95f9t"],["1111","https://www.1111.com.tw/job/133058619"]]},
+{c:"compal",t:"人力資源專案經理（Global）（內湖）TWPH22453",loc:"台北市內湖區",sal:"面議",exp:8,cat:"coe",links:[["104","https://www.104.com.tw/job/94sad"],["1111","https://www.1111.com.tw/job/133058532"]]},
+{c:"compal",t:"Talent Acquisition Intern（內湖）TWPH22379",loc:"台北市內湖區",sal:"月薪 30,000~33,000 元（部分工時）",exp:0,cat:"recruiting",known:true,links:[["104","https://www.104.com.tw/job/92grg"],["1111","https://www.1111.com.tw/job/132807712"]]},
+{c:"compal",t:"員工福利暨員工體驗管理師（內湖）TWPH22510",loc:"台北市內湖區",sal:"面議",exp:0,cat:"er",links:[["104","https://www.104.com.tw/job/97x44"],["1111","https://www.1111.com.tw/job/133082645"]]},
+{c:"compal",t:"資深 HRBP 經理（平鎮廠）TWPH22140",loc:"桃園市平鎮區",sal:"面議",exp:10,cat:"hrbp",links:[["1111","https://www.1111.com.tw/job/133058787"]]},
+{c:"compal",t:"資深員工關係管理師（內湖）TWPH22284",loc:"台北市內湖區",sal:"面議",exp:3,cat:"er",note:"104 顯示 3 年以上、1111 顯示 7 年以上",links:[["104","https://www.104.com.tw/job/8zqzh"],["1111","https://www.1111.com.tw/job/133058841"]]},
+{c:"compal",t:"薪酬策略與薪資資深管理師（內湖）TWPH22472",loc:"台北市內湖區",sal:"面議",exp:10,cat:"comp",links:[["104","https://www.104.com.tw/job/95x1a"],["1111","https://www.1111.com.tw/job/133058681"]]},
+{c:"compal",t:"跨國派遣服務資深管理師（內湖）TWPH22479",loc:"台北市內湖區",sal:"面議",exp:5,cat:"global",links:[["1111","https://www.1111.com.tw/job/133058846"]]},
+{c:"compal",t:"人才與組織發展理級主管（內湖）TWPH22368",loc:"台北市內湖區",sal:"面議",exp:10,cat:"learning",links:[["104","https://www.104.com.tw/job/963vg"],["1111","https://www.1111.com.tw/job/133058784"]]},
+{c:"compal",t:"車電 Senior HR Specialist（內湖）TWPH22385",loc:"台北市內湖區",sal:"面議",exp:5,cat:"general",links:[["104","https://www.104.com.tw/job/933e0"],["1111","https://www.1111.com.tw/job/132807795"]]},
+{c:"compal",t:"資深薪酬管理師（內湖）TWPH22509",loc:"台北市內湖區",sal:"面議",exp:5,cat:"comp",links:[["104","https://www.104.com.tw/job/97umb"],["1111","https://www.1111.com.tw/job/133082687"]]},
+{c:"compal",t:"Senior HRBP Manager（內湖）TWPH22412",loc:"台北市內湖區",sal:"面議",exp:10,cat:"hrbp",links:[["104","https://www.104.com.tw/job/93v4l"],["1111","https://www.1111.com.tw/job/132807631"]]},
+{c:"compal",t:"HRBP（內湖）TWPH22490",loc:"台北市內湖區",sal:"面議",exp:5,cat:"hrbp",links:[["104","https://www.104.com.tw/job/972qz"],["1111","https://www.1111.com.tw/job/133058907"]]},
+{c:"compal",t:"招募管理師（平鎮）TWPF22130",loc:"桃園市平鎮區",sal:"面議",exp:2,cat:"recruiting",links:[["1111","https://www.1111.com.tw/job/132807801"]]},
+{c:"compal",t:"資深 HRIS 系統工程師（內湖）TWPH22411",loc:"台北市內湖區",sal:"面議",exp:4,cat:"hris",links:[["104","https://www.104.com.tw/job/93v07"],["1111","https://www.1111.com.tw/job/132807627"]]},
+{c:"compal",t:"HRIS 專案經理（內湖）TWPH22410",loc:"台北市內湖區",sal:"面議",exp:7,cat:"hris",links:[["104","https://www.104.com.tw/job/93uzj"],["1111","https://www.1111.com.tw/job/132807620"]]},
+{c:"compal",t:"HRBP 人資策略夥伴（PC 事業群）（內湖）TWPH22532",loc:"台北市內湖區",sal:"面議",exp:5,cat:"hrbp",links:[["104","https://www.104.com.tw/job/98j3x"]]},
+{c:"compal",t:"人才招募資深管理師（內湖）TWIH22534",loc:"台北市內湖區",sal:"面議",exp:3,cat:"recruiting",links:[["104","https://www.104.com.tw/job/98omw"]]},
+/* 緯創 5 */
+{c:"wistron",t:"人力資源課級主管（高雄）09974",loc:"高雄市前鎮區",sal:"月薪 30,900 元以上",exp:5,cat:"general",known:true,links:[["104","https://www.104.com.tw/job/96ccd"]]},
+{c:"wistron",t:"人力資源資深管理師／主任／副理（竹北）07249-67",loc:"新竹縣竹北市",sal:"面議",exp:5,cat:"general",links:[["104","https://www.104.com.tw/job/8llfp"]]},
+{c:"wistron",t:"員工關懷管理師（竹北）07307",loc:"新竹縣竹北市",sal:"月薪 30,900~60,000 元",exp:3,cat:"er",known:true,links:[["104","https://www.104.com.tw/job/8bdrv"]]},
+{c:"wistron",t:"HRBP 商業夥伴（汐止）07492-15",loc:"新北市汐止區",sal:"面議",exp:3,cat:"hrbp",links:[["104","https://www.104.com.tw/job/8y9u4"]]},
+{c:"wistron",t:"薪酬管理師（竹北）07249-30",loc:"新竹縣竹北市",sal:"月薪 30,900~60,000 元",exp:5,cat:"comp",known:true,links:[["104","https://www.104.com.tw/job/8w2a2"]]},
+/* 和碩 6 */
+{c:"pegatron",t:"人資人員 16053",loc:"台北市北投區",sal:"月薪 35,500~62,000 元",exp:0,cat:"general",known:true,links:[["104","https://www.104.com.tw/job/94c6v"]]},
+{c:"pegatron",t:"人資管理師 15664",loc:"台北市北投區",sal:"月薪 35,500~62,000 元",exp:0,cat:"general",known:true,links:[["104","https://www.104.com.tw/job/91djv"]]},
+{c:"pegatron",t:"人資服務夥伴 16816",loc:"台北市北投區",sal:"面議",exp:3,cat:"general",links:[["104","https://www.104.com.tw/job/98m8d"]]},
+{c:"pegatron",t:"招募專員（桃園）15727",loc:"桃園市桃園區",sal:"月薪 34,000~60,000 元",exp:3,cat:"recruiting",known:true,links:[["104","https://www.104.com.tw/job/91usz"]]},
+{c:"pegatron",t:"HR Senior Associate 15079",loc:"台北市北投區",sal:"面議",exp:4,cat:"general",links:[["104","https://www.104.com.tw/job/8wq9v"]]},
+{c:"pegatron",t:"International HR Specialist 16619",loc:"台北市北投區",sal:"面議",exp:3,cat:"global",links:[["104","https://www.104.com.tw/job/97l2k"]]},
+/* 英業達 2 */
+{c:"inventec",t:"士林｜HRIS 人資專員",loc:"台北市士林區",sal:"面議（經常性薪資達 4 萬元或以上）",exp:3,cat:"hris",known:true,links:[["104","https://www.104.com.tw/job/83j4t"],["1111","https://www.1111.com.tw/job/132772005/"]]},
+{c:"inventec",t:"大溪｜Server｜海外招募 HR",loc:"桃園市大溪區",sal:"面議",exp:5,cat:"recruiting",links:[["104","https://www.104.com.tw/job/91fg3"],["1111","https://www.1111.com.tw/job/132528402/"]]}
+];
+
+var state = {company:"", cat:"", q:"", region:"", exp:"", sort:"default", salaryOnly:false};
+
+function compName(id){for(var i=0;i<COMPANIES.length;i++)if(COMPANIES[i].id===id)return COMPANIES[i].name;return id;}
+function levelOf(t){
+  if(/\bIntern\b|實習/i.test(t))return "實習";
+  if(/經理|主任|副理|主管|Manager|理級|課級/.test(t))return "主管／經理級";
+  if(/資深|Senior|高級/.test(t))return "資深";
+  return "";
+}
+function expText(e){return e===0?"經歷不拘":e+" 年以上";}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function countBy(list,key){var m={};list.forEach(function(j){m[j[key]]=(m[j[key]]||0)+1;});return m;}
+
+function filtered(){
+  return JOBS.filter(function(j){
+    if(state.company && j.c!==state.company)return false;
+    if(state.cat && j.cat!==state.cat)return false;
+    if(state.region && j.loc.indexOf(state.region)!==0)return false;
+    if(state.salaryOnly && !j.known)return false;
+    if(state.exp==="junior" && j.exp>2)return false;
+    if(state.exp==="mid" && (j.exp<3||j.exp>5))return false;
+    if(state.exp==="senior" && j.exp<5)return false;
+    if(state.exp==="lead" && j.exp<8)return false;
+    if(state.q){
+      var hay=(j.t+" "+j.loc+" "+compName(j.c)+" "+CATS[j.cat].name).toLowerCase();
+      if(hay.indexOf(state.q.toLowerCase())<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    if(state.sort==="expDesc")return b.exp-a.exp;
+    if(state.sort==="expAsc")return a.exp-b.exp;
+    return 0;
+  });
+}
+
+function renderChips(){
+  var cc=countBy(JOBS,"c"), kc=countBy(JOBS,"cat");
+  var html='<button class="chip'+(state.company===""?" on":"")+'" data-company="">全部公司<span class="n">'+JOBS.length+'</span></button>';
+  COMPANIES.forEach(function(co){
+    html+='<button class="chip'+(state.company===co.id?" on":"")+'" data-company="'+co.id+'">'+co.name+'<span class="n">'+(cc[co.id]||0)+'</span></button>';
+  });
+  document.getElementById("companyChips").innerHTML=html;
+
+  html='<button class="chip'+(state.cat===""?" on":"")+'" data-cat="">全部職類<span class="n">'+JOBS.length+'</span></button>';
+  CAT_ORDER.forEach(function(k){
+    html+='<button class="chip'+(state.cat===k?" on":"")+'" data-cat="'+k+'"><span class="dot" style="background:'+CATS[k].color+'"></span>'+CATS[k].name+'<span class="n">'+(kc[k]||0)+'</span></button>';
+  });
+  document.getElementById("catChips").innerHTML=html;
+}
+
+function statsHTML(list){
+  var comps=Object.keys(countBy(list,"c")).length;
+  var known=list.filter(function(j){return j.known;}).length;
+  var senior=list.filter(function(j){return j.exp>=5;}).length;
+  var locs=countBy(list,"loc");
+  var topLoc=Object.keys(locs).sort(function(a,b){return locs[b]-locs[a];})[0]||"—";
+  return '<div class="statgrid">'
+    +'<div class="stat"><b>'+list.length+' 筆</b><span>符合條件職缺</span></div>'
+    +'<div class="stat"><b>'+comps+' 家</b><span>涉及公司</span></div>'
+    +'<div class="stat"><b>'+(list.length?Math.round(senior/list.length*100):0)+'%</b><span>要求 5 年以上經驗</span></div>'
+    +'<div class="stat"><b>'+known+' 筆</b><span>有揭露薪資數字</span></div>'
+    +'</div>'
+    +'<div class="note">最集中地點：'+esc(topLoc)+(locs[topLoc]?'（'+locs[topLoc]+' 筆）':'')+'。薪資多為面議，有揭露者以和碩、緯創較多。</div>';
+}
+
+function renderInsight(list){
+  var el=document.getElementById("insight");
+  if(state.cat){
+    var cat=CATS[state.cat];
+    var scope = state.company ? compName(state.company)+"的" : "六家公司共同的";
+    el.innerHTML =
+      '<div class="insight-head"><h2>'+esc(cat.name)+'：歸納重點</h2><p>'+scope+'「'+esc(cat.name)+'」共 '+list.length+' 筆。'+esc(cat.one)+'</p></div>'
+      + statsHTML(list)
+      + '<div class="insight-body">'
+      + '<div class="iblock"><h3>大家共同的重點</h3><ul>'+cat.focus.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>'
+      + '<div class="iblock"><h3>典型工作內容</h3><ul>'+cat.work.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>'
+      + '</div>'
+      + '<div class="iblock" style="border-top:1px solid var(--line)"><h3>門檻與觀察</h3><ul>'+cat.ability.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>';
+  } else {
+    var kc=countBy(state.company?JOBS.filter(function(j){return j.c===state.company;}):JOBS,"cat");
+    var max=Math.max.apply(null,CAT_ORDER.map(function(k){return kc[k]||0;}).concat([1]));
+    var title=state.company?compName(state.company)+"的 HR 職缺結構":"整體歸納：六家公司在補什麼 HR？";
+    var intro=state.company
+      ? compName(state.company)+"目前 "+list.length+" 筆，點下方任一職類看共同重點與工作內容。"
+      : "綜合人資（通才）與 HRBP、招募是最大宗；培訓／組織發展與薪酬策略門檻最高，主管缺普遍要求 8–10 年。點任一職類看歸納。";
+    el.innerHTML =
+      '<div class="insight-head"><h2>'+esc(title)+'</h2><p>'+esc(intro)+'</p></div>'
+      + statsHTML(list)
+      + '<div class="bars">' + CAT_ORDER.map(function(k){
+          var n=kc[k]||0;
+          return '<div class="bar-row"><button data-cat="'+k+'">'+esc(CATS[k].short)+'</button>'
+            +'<div class="bar-track"><div class="bar-fill" style="width:'+(n/max*100)+'%;background:'+CATS[k].color+'"></div></div>'
+            +'<span class="bar-num">'+n+' 筆</span></div>';
+        }).join("") + '</div>';
+  }
+}
+
+function renderCatGrid(){
+  var kc=countBy(JOBS,"cat");
+  var max=Math.max.apply(null,CAT_ORDER.map(function(k){return kc[k]||0;}));
+  document.getElementById("catGrid").innerHTML=CAT_ORDER.map(function(k){
+    var cat=CATS[k], jobs=JOBS.filter(function(j){return j.cat===k;});
+    var cc=countBy(jobs,"c");
+    var top=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a];}).slice(0,2)
+      .map(function(id){return compName(id)+" "+cc[id];}).join("、");
+    var exps=jobs.map(function(j){return j.exp;});
+    var expRange="經驗 "+(Math.min.apply(null,exps)===0?"不拘":Math.min.apply(null,exps)+" 年起")+"～"+Math.max.apply(null,exps)+" 年以上";
+    return '<button class="catcard'+(state.cat===k?" on":"")+'" data-cat="'+k+'">'
+      +'<span class="top"><h3><span class="dot" style="background:'+cat.color+';display:inline-block;margin-right:7px"></span>'+esc(cat.name)+'</h3>'
+      +'<span class="count">'+(kc[k]||0)+'<small> 筆</small></span></span>'
+      +'<p>'+esc(cat.one)+'</p>'
+      +'<span class="meta"><span>主要：'+esc(top)+'</span><span>'+expRange+'</span></span>'
+      +'<span class="catbar"><i style="width:'+((kc[k]||0)/max*100)+'%;background:'+cat.color+'"></i></span>'
+      +'</button>';
+  }).join("");
+}
+
+function renderMatrix(){
+  var html='<div class="mcell mhead mrowlabel">職類＼公司</div>';
+  COMPANIES.forEach(function(co){html+='<div class="mcell mhead">'+co.name+'</div>';});
+  CAT_ORDER.forEach(function(k){
+    html+='<div class="mcell mrowlabel">'+esc(CATS[k].short)+'</div>';
+    COMPANIES.forEach(function(co){
+      var n=JOBS.filter(function(j){return j.c===co.id&&j.cat===k;}).length;
+      if(n===0)html+='<div class="mcell mzero">·</div>';
+      else html+='<button class="mcell" data-company="'+co.id+'" data-cat="'+k+'" aria-label="'+co.name+' '+CATS[k].name+' '+n+' 筆" style="background:'+CATS[k].color+'22">'+n+'</button>';
+    });
+  });
+  var g=document.getElementById("matrix");
+  g.style.gridTemplateColumns="minmax(84px,1.4fr) repeat(6,1fr)";
+  g.innerHTML=html;
+}
+
+function renderJobs(list){
+  var title="全部職缺";
+  if(state.company&&state.cat)title=compName(state.company)+"・"+CATS[state.cat].name;
+  else if(state.company)title=compName(state.company)+"的 HR 職缺";
+  else if(state.cat)title=CATS[state.cat].name;
+  document.getElementById("resultTitle").textContent=title;
+  document.getElementById("resultCount").textContent="共 "+list.length+" 筆（全部 52 筆）";
+  document.getElementById("emptyState").hidden=list.length>0;
+  document.getElementById("jobList").innerHTML=list.map(function(j){
+    var lv=levelOf(j.t);
+    return '<article class="job">'
+      +'<div class="badges"><span class="badge">'+compName(j.c)+'</span>'
+      +'<span class="badge cat" style="background:'+CATS[j.cat].color+'">'+esc(CATS[j.cat].short)+'</span>'
+      +(lv?'<span class="badge level">'+lv+'</span>':"")+'</div>'
+      +'<h3>'+esc(j.t)+'</h3>'
+      +'<div class="jobmeta">'
+      +'<span>地點<br><b>'+esc(j.loc)+'</b></span>'
+      +'<span>經驗<br><b>'+expText(j.exp)+'</b></span>'
+      +'<span>薪資<br><b class="'+(j.known?"salary-known":"")+'">'+esc(j.sal)+'</b></span>'
+      +(j.note?'<span>備註<br><b>'+esc(j.note)+'</b></span>':"")
+      +'</div>'
+      +'<div class="links">'+j.links.map(function(l,i){
+          return '<a class="'+(i>0?"alt":"")+'" href="'+l[1]+'" target="_blank" rel="noopener">看 '+l[0]+' 職缺 ↗</a>';
+        }).join("")+'</div>'
+      +'</article>';
+  }).join("");
+}
+
+function render(){
+  renderChips();
+  var list=filtered();
+  renderInsight(list);
+  renderCatGrid();
+  renderMatrix();
+  renderJobs(list);
+  var t=document.getElementById("salaryToggle");
+  t.classList.toggle("on",state.salaryOnly);
+  t.setAttribute("aria-pressed",state.salaryOnly?"true":"false");
+}
+
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-company],[data-cat]");
+  if(!btn)return;
+  var hasCompany=btn.hasAttribute("data-company"), hasCat=btn.hasAttribute("data-cat");
+  if(hasCompany&&hasCat){state.company=btn.getAttribute("data-company");state.cat=btn.getAttribute("data-cat");}
+  else if(hasCompany){state.company=btn.getAttribute("data-company");}
+  else if(hasCat){
+    var v=btn.getAttribute("data-cat");
+    state.cat=(state.cat===v&&btn.classList.contains("catcard"))?"":v;
+  }
+  render();
+  if(btn.classList.contains("catcard")||btn.classList.contains("mcell")){
+    document.getElementById("insight").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
+document.getElementById("q").addEventListener("input",function(e){state.q=e.target.value.trim();render();});
+document.getElementById("region").addEventListener("change",function(e){state.region=e.target.value;render();});
+document.getElementById("exp").addEventListener("change",function(e){state.exp=e.target.value;render();});
+document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
+document.getElementById("salaryToggle").addEventListener("click",function(){state.salaryOnly=!state.salaryOnly;render();});
+document.getElementById("clearBtn").addEventListener("click",function(){
+  state={company:"",cat:"",q:"",region:"",exp:"",sort:"default",salaryOnly:false};
+  document.getElementById("q").value="";document.getElementById("region").value="";
+  document.getElementById("exp").value="";document.getElementById("sort").value="default";
+  render();
+});
+
+document.getElementById("kTotal").textContent=JOBS.length;
+document.getElementById("kHrbp").textContent=JOBS.filter(function(j){return j.cat==="hrbp";}).length;
+render();
+</script>
+</body>
+</html>
